@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+cdk.out/
+.expo/
+coverage/
+*.config.js
+*.min.js
+.next/
+.cache/
+public/
+*.log

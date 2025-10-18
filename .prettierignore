@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+cdk.out/
+.expo/
+coverage/
+*.min.js
+.next/
+.cache/
+public/
+*.log
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
