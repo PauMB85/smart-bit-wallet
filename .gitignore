@@ -99,6 +99,10 @@ config
 .aws-sam/
 samconfig.toml
 
+# Serverless Framework
+.serverless/
+.serverless_plugins/
+
 # Terraform (if used in future)
 *.tfstate
 *.tfstate.backup

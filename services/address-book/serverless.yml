@@ -1,0 +1,132 @@
+service: smart-bit-wallet-backend
+frameworkVersion: '4'
+
+# Disable authentication for local development
+org: ${env:SERVERLESS_ORG, ''}
+app: ${env:SERVERLESS_APP, ''}
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: ${env:AWS_REGION}
+  stage: ${opt:stage, 'dev'}
+  memorySize: 256
+  timeout: 10
+  logRetentionInDays: 7
+
+  environment:
+    DYNAMODB_TABLE: ${self:custom.tableName}
+    AWS_REGION_CUSTOM: ${self:provider.region}
+    STAGE: ${self:provider.stage}
+    NODE_ENV: ${env:NODE_ENV, 'development'}
+
+  tags:
+    Project: smart-bit-wallet
+    Service: address-book
+    Stage: ${self:provider.stage}
+
+  iam:
+    role:
+      statements:
+        - Effect: 'Allow'
+          Action:
+            - 'dynamodb:PutItem'
+            - 'dynamodb:GetItem'
+            - 'dynamodb:UpdateItem'
+            - 'dynamodb:Query'
+            - 'dynamodb:BatchGetItem'
+          Resource:
+            - 'arn:aws:dynamodb:${self:provider.region}:*:table/${self:custom.tableName}'
+
+build:
+  esbuild:
+    bundle: true
+    minify: true
+    sourcemap: true
+    exclude:
+      - '@aws-sdk/client-dynamodb'
+      - '@aws-sdk/lib-dynamodb'
+    target: node22
+    platform: node
+
+custom:
+  tableName: smart-bit-wallet-${self:provider.stage}
+
+  serverless-offline:
+    httpPort: 3000
+    host: 0.0.0.0
+
+plugins:
+  - serverless-offline
+
+functions:
+  registerAddress:
+    handler: src/handlers/registerAddress.handler
+    description: Register wallet address for authenticated user (PUT /me/address)
+    events:
+      - http:
+          path: me/address
+          method: put
+          cors: true
+          # TODO: Add Cognito authorizer when implementing auth
+          # authorizer:
+          #   type: COGNITO_USER_POOLS
+          #   authorizerId:
+          #     Ref: ApiGatewayAuthorizer
+
+  resolveSingle:
+    handler: src/handlers/resolveSingle.handler
+    description: Resolve single phone_hash to wallet_address (POST /contacts/resolve-single)
+    events:
+      - http:
+          path: contacts/resolve-single
+          method: post
+          cors: true
+          # TODO: Add Cognito authorizer when implementing auth
+
+resources:
+  Resources:
+    PhoneWalletTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:custom.tableName}
+        AttributeDefinitions:
+          - AttributeName: phone_hash
+            AttributeType: S
+        KeySchema:
+          - AttributeName: phone_hash
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
+        PointInTimeRecoverySpecification:
+          PointInTimeRecoveryEnabled: true
+        Tags:
+          - Key: Project
+            Value: smart-bit-wallet
+          - Key: Service
+            Value: address-book
+          - Key: Stage
+            Value: ${self:provider.stage}
+
+  Outputs:
+    ApiGatewayRestApiId:
+      Description: API Gateway REST API ID
+      Value:
+        Ref: ApiGatewayRestApi
+      Export:
+        Name: ${self:service}-${self:provider.stage}-ApiId
+
+    ApiGatewayRestApiRootResourceId:
+      Description: API Gateway REST API Root Resource ID
+      Value:
+        Fn::GetAtt:
+          - ApiGatewayRestApi
+          - RootResourceId
+      Export:
+        Name: ${self:service}-${self:provider.stage}-RootResourceId
+
+    ServiceEndpoint:
+      Description: URL of the service endpoint
+      Value:
+        Fn::Sub: https://${ApiGatewayRestApi}.execute-api.${self:provider.region}.amazonaws.com/${self:provider.stage}
+      Export:
+        Name: ${self:service}-${self:provider.stage}-ServiceEndpoint

@@ -1,0 +1,38 @@
+{
+  "name": "@smart-bit-wallet/address-book",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SmartBitWallet address book backend service (Lambda functions)",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "serverless package",
+    "deploy": "serverless deploy --stage ${STAGE:-dev}",
+    "deploy:dev": "serverless deploy --stage dev",
+    "deploy:staging": "serverless deploy --stage staging",
+    "deploy:prod": "serverless deploy --stage prod",
+    "remove": "serverless remove --stage ${STAGE:-dev}",
+    "offline": "serverless offline start",
+    "logs": "serverless logs -f ${FUNCTION} --stage ${STAGE:-dev}",
+    "invoke": "serverless invoke -f ${FUNCTION} --stage ${STAGE:-dev}",
+    "test": "jest",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf .serverless dist node_modules"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.913.0",
+    "@aws-sdk/lib-dynamodb": "3.913.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "8.10.156",
+    "@types/node": "22.18.11",
+    "dotenv": "17.2.3",
+    "serverless": "4.21.1",
+    "serverless-offline": "14.4.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}
