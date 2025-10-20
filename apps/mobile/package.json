@@ -1,0 +1,37 @@
+{
+  "name": "@smart-bit-wallet/mobile",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "build": "expo export",
+    "lint": "eslint . --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf .expo node_modules dist"
+  },
+  "dependencies": {
+    "expo": "54.0.13",
+    "expo-status-bar": "3.0.8",
+    "expo-crypto": "15.0.7",
+    "expo-random": "14.0.1",
+    "react": "19.1.0",
+    "react-native": "0.81.4",
+    "ethers": "6.13.5",
+    "@craftzdog/react-native-buffer": "6.0.5",
+    "react-native-get-random-values": "1.11.0",
+    "text-encoding": "0.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.17",
+    "@types/text-encoding": "0.0.39",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "private": true
+}
