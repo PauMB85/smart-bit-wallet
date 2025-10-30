@@ -14,7 +14,10 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.mobile"
+      "bundleIdentifier": "com.anonymous.mobile",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "SmartBitWallet uses Face ID to protect your wallet and authorize transactions."
+      }
     },
     "android": {
       "adaptiveIcon": {
