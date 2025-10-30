@@ -128,17 +128,167 @@ Check that react-native-quick-crypto is properly installed and initialized
 
 Run `npm run typecheck` to verify TypeScript configuration
 
+## Storage Architecture
+
+SmartBitWallet uses a dual-storage strategy to balance security and performance:
+
+### Secure Storage (Keychain/Keystore)
+
+**Purpose**: Store sensitive cryptographic material with hardware-level encryption
+
+**Technology**:
+
+- iOS: **Keychain** (Secure Enclave protection)
+- Android: **Keystore** (StrongBox when available)
+- Library: `react-native-keychain@10.0.0`
+
+**What we store**:
+
+- 🔐 Private keys (never leave the device)
+- 🔐 Seed phrases (BIP39 mnemonic) - encrypted
+- 🔐 JWT authentication tokens
+- 🔐 KMS salt for phone hashing
+
+**Characteristics**:
+
+- ✅ Hardware-encrypted
+- ✅ Biometric-protected (Face ID/Touch ID/Fingerprint)
+- ✅ Survives app uninstall (user must explicitly delete)
+- 🐢 Slow access (~100ms per operation)
+- 🔒 Requires biometric authentication to read
+
+**Access pattern**: Rare (only when signing transactions or deriving keys)
+
+---
+
+### Cache Storage (MMKV)
+
+**Purpose**: High-performance cache for non-sensitive, frequently accessed data
+
+**Technology**:
+
+- Library: `react-native-mmkv@4.x`
+- Based on WeChat's MMKV (memory-mapped key-value storage)
+
+**What we store**:
+
+- 💰 Balance cache (RBTC, DoC, BPRO)
+- 📊 Transaction history (last 50 transactions)
+- 📇 Contact cache (phone_hash → name mappings)
+- 🌐 Network state (online/offline, last sync timestamp)
+- 💵 USD price cache
+- 🎨 UI preferences (theme, language)
+
+**Characteristics**:
+
+- ⚡ Extremely fast (~1ms, ~30x faster than AsyncStorage)
+- ⚡ Synchronous API (no await needed)
+- ❌ NOT encrypted (plain text storage)
+- ❌ NO biometric protection
+- 🔄 Cleared on app uninstall
+
+**Access pattern**: Constant (every render, polling, state updates)
+
+---
+
+### Visual Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    SmartBitWallet Storage                    │
+└─────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────┐  ┌──────────────────────────────┐
+│  SECURE STORAGE          │  │  CACHE STORAGE (MMKV)        │
+│  (Keychain/Keystore)     │  │  (Fast, Non-sensitive)       │
+├──────────────────────────┤  ├──────────────────────────────┤
+│                          │  │                              │
+│  🔐 Private Key          │  │  💰 Balance Cache            │
+│  🔐 Seed Phrase          │  │     - RBTC: 0.5              │
+│  🔐 JWT Token            │  │     - DoC: 100.0             │
+│                          │  │     - BPRO: 0.01             │
+│                          │  │                              │
+│  Protected by:           │  │  📊 Transaction History      │
+│  - Hardware encryption   │  │     - Last 50 transactions   │
+│  - Biometric lock        │  │                              │
+│  - Secure Enclave (iOS)  │  │  📇 Contact Cache            │
+│  - StrongBox (Android)   │  │     - phone_hash → name      │
+│                          │  │                              │
+│  Access: SLOW (~100ms)   │  │  🌐 Network Cache            │
+│  Frequency: Rare         │  │     - Last sync timestamp    │
+│                          │  │     - USD prices             │
+│                          │  │                              │
+│                          │  │  Access: FAST (~1ms)         │
+│                          │  │  Frequency: Constant         │
+└──────────────────────────┘  └──────────────────────────────┘
+         ↑                              ↑
+         │                              │
+         │                              │
+    Face ID/Touch ID              No protection
+    Required to access            (data is public)
+```
+
+---
+
+### Storage Rules (Constitution Compliance)
+
+**NEVER store in MMKV**:
+
+- ❌ Private keys
+- ❌ Seed phrases
+- ❌ Raw phone numbers
+- ❌ Authentication tokens
+- ❌ Any PII (Personally Identifiable Information)
+
+**NEVER store in Keychain**:
+
+- ❌ Balances (use MMKV)
+- ❌ Transaction history (use MMKV)
+- ❌ UI state (use MMKV or memory)
+
+**Key Security Flows**:
+
+1. **Wallet Generation** (US1):
+
+   ```
+   Generate wallet → Private key to Keychain 🔐
+                  → Address to MMKV cache ⚡
+                  → Show seed phrase once (user writes down)
+   ```
+
+2. **Transaction Signing** (US2):
+
+   ```
+   User taps "Send" → Request Face ID/Touch ID 👆
+                    → Read private key from Keychain 🔐
+                    → Sign transaction
+                    → Clear key from memory immediately
+                    → Broadcast to Rootstock
+   ```
+
+3. **Balance Updates** (US4):
+   ```
+   Fetch from RPC → Update MMKV cache ⚡
+                  → UI reads from cache (instant)
+                  → Poll every 10s
+   ```
+
+---
+
 ## Next Steps
 
 - [ ] Implement secure wallet storage (react-native-keychain)
+- [ ] Add biometric authentication (expo-local-authentication)
+- [ ] Implement cache storage wrapper (react-native-mmkv)
 - [ ] Add wallet recovery from mnemonic
-- [ ] Implement transaction signing
+- [ ] Implement transaction signing with biometric protection
 - [ ] Connect to Rootstock network
-- [ ] Add biometric authentication
 - [ ] Implement phone number hashing (HMAC-SHA256)
 
 ## References
 
 - [Ethers.js v6 React Native Guide](https://docs.ethers.org/v6/cookbook/react-native/)
-- [react-native-quick-crypto](https://www.npmjs.com/package/react-native-quick-crypto)
+- [react-native-keychain](https://github.com/oblador/react-native-keychain)
+- [expo-local-authentication](https://docs.expo.dev/versions/latest/sdk/local-authentication/)
+- [react-native-mmkv](https://github.com/mrousavy/react-native-mmkv)
 - [Expo Documentation](https://docs.expo.dev/)

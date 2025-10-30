@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Alert } from 'react-native';
-import { generateWallet, truncateAddress, type WalletInfo } from './utils/walletGenerator';
+import { generateWallet, truncateAddress, WalletInfo } from './utils/walletGenerator';
 import { theme } from './theme';
 
 export default function App() {
