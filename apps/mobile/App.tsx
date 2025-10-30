@@ -2,6 +2,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { generateWallet, truncateAddress, type WalletInfo } from './utils/walletGenerator';
+import { theme } from './theme';
 
 export default function App() {
   const [wallet, setWallet] = useState<WalletInfo | null>(null);
@@ -104,130 +105,127 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#0a0e27',
-  },
+  container: theme.components.container,
+
   header: {
     paddingTop: 60,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    backgroundColor: '#141a3a',
+    paddingBottom: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.lg,
+    backgroundColor: theme.colors.background.secondary,
     borderBottomWidth: 1,
-    borderBottomColor: '#1e2952',
+    borderBottomColor: theme.colors.border.default,
   },
+
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#ffffff',
-    marginBottom: 4,
+    ...theme.components.text.h2,
+    color: theme.colors.primary[500], // Bitcoin Orange
+    marginBottom: theme.spacing.xs,
   },
+
   subtitle: {
-    fontSize: 14,
-    color: '#8b92b3',
+    ...theme.components.text.caption,
+    color: theme.colors.text.secondary,
   },
+
   content: {
     flex: 1,
   },
+
   contentContainer: {
-    padding: 20,
+    padding: theme.spacing.lg,
   },
+
   emptyState: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 60,
+    paddingVertical: theme.spacing['3xl'],
   },
+
   emptyText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#8b92b3',
-    marginBottom: 8,
+    ...theme.components.text.body,
+    fontSize: theme.typography.fontSize.lg,
+    fontWeight: theme.typography.fontWeight.semibold,
+    color: theme.colors.text.secondary,
+    marginBottom: theme.spacing.sm,
   },
+
   emptySubtext: {
-    fontSize: 14,
-    color: '#6b7280',
+    ...theme.components.text.caption,
+    color: theme.colors.text.tertiary,
     textAlign: 'center',
-    paddingHorizontal: 40,
+    paddingHorizontal: theme.spacing['2xl'],
   },
+
   walletInfo: {
-    gap: 20,
+    gap: theme.spacing.lg,
   },
+
   infoSection: {
-    backgroundColor: '#141a3a',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#1e2952',
+    ...theme.components.card,
   },
+
   label: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#8b92b3',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 8,
+    ...theme.components.text.label,
   },
+
   value: {
-    fontSize: 13,
-    color: '#ffffff',
-    fontFamily: 'monospace',
-    lineHeight: 20,
+    ...theme.components.text.mono,
+    color: theme.colors.text.primary,
   },
+
   mnemonicValue: {
-    fontSize: 15,
-    color: '#ffffff',
-    fontWeight: '500',
-    lineHeight: 24,
+    fontSize: theme.typography.fontSize.base,
+    color: theme.colors.text.primary,
+    fontWeight: theme.typography.fontWeight.medium,
+    lineHeight: theme.typography.fontSize.base * theme.typography.lineHeight.relaxed,
   },
+
   truncated: {
-    fontSize: 11,
-    color: '#6b7280',
-    marginTop: 4,
-    fontFamily: 'monospace',
+    ...theme.components.text.mono,
+    fontSize: theme.typography.fontSize.xs,
+    color: theme.colors.text.tertiary,
+    marginTop: theme.spacing.xs,
   },
+
   warning: {
-    fontSize: 11,
-    color: '#f59e0b',
-    marginTop: 8,
-    fontWeight: '500',
+    fontSize: theme.typography.fontSize.xs,
+    color: theme.colors.warning.main,
+    marginTop: theme.spacing.sm,
+    fontWeight: theme.typography.fontWeight.medium,
   },
+
   footer: {
-    padding: 20,
-    backgroundColor: '#141a3a',
+    padding: theme.spacing.lg,
+    backgroundColor: theme.colors.background.secondary,
     borderTopWidth: 1,
-    borderTopColor: '#1e2952',
-    paddingBottom: 40,
+    borderTopColor: theme.colors.border.default,
+    paddingBottom: theme.spacing['2xl'],
   },
+
   button: {
-    backgroundColor: '#3b82f6',
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-    shadowColor: '#3b82f6',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
+    ...theme.components.button.primary,
+    backgroundColor: theme.colors.primary[500], // Bitcoin Orange
+    shadowColor: theme.colors.shadow.primary,
   },
+
   buttonDisabled: {
-    backgroundColor: '#6b7280',
+    backgroundColor: theme.colors.button.primary.disabled,
     shadowOpacity: 0,
     elevation: 0,
   },
+
   buttonText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: '600',
+    color: theme.colors.button.primary.text,
+    fontSize: theme.typography.fontSize.lg,
+    fontWeight: theme.typography.fontWeight.semibold,
   },
+
   footerNote: {
-    fontSize: 12,
-    color: '#10b981',
+    ...theme.components.text.caption,
+    color: theme.colors.success.main,
     textAlign: 'center',
-    marginTop: 12,
-    fontWeight: '500',
+    marginTop: theme.spacing.md,
+    fontWeight: theme.typography.fontWeight.medium,
   },
 });
